@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asignación de horarios y salones</title>
+<meta name="description" content="Arma el horario de una sede universitaria y reparte los salones con programación por restricciones, en el navegador. Basado en el trabajo de grado de Jhojan Alexander Velasquez Erazo, Universidad del Valle.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23243b6b'/><path d='M3 4h4v5H3zM9 4h4v3H9zM9 9h4v4H9zM3 11h4v2H3z' fill='%23ffd166'/></svg>">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header><div class="ancho">
+  <h1>Asignación de horarios y salones</h1>
+  <p class="bajada">Cada grupo necesita horas, docente y un salón donde quepa. Esta página arma el horario de la semana y reparte los salones con programación por restricciones.</p>
+  <p class="credito">Trabajo de grado de <strong>Jhojan Alexander Velasquez Erazo</strong>, Universidad del Valle, sede Tuluá, 2022. Dirigido por Carlos Andrés Delgado Saavedra.</p>
+</div></header>
+
+<main class="ancho">
+  <section aria-labelledby="t-datos">
+    <h2 id="t-datos">Datos</h2>
+    <div class="fila">
+      <div class="fila" id="casos" role="group" aria-label="Caso"></div>
+      <button id="restaurar">Volver a los datos iniciales</button>
+    </div>
+    <p>Los dos casos son sintéticos: no hay docentes ni cursos reales. Puedes cambiar cualquier dato y resolver de nuevo.</p>
+    <div class="fila pestanas" id="pestanas" role="group" aria-label="Qué datos ver">
+      <button data-ver="grupos" aria-pressed="true">Grupos</button><button data-ver="salones" aria-pressed="false">Salones</button><button data-ver="disponibilidad" aria-pressed="false">Disponibilidad docente</button>
+    </div>
+    <div id="datos" class="marco" tabindex="0" role="region" aria-label="Datos del caso"></div>
+  </section>
+
+  <section aria-labelledby="t-resolver">
+    <h2 id="t-resolver">Resolver</h2>
+    <div class="etapas">
+      <div class="etapa">
+        <h3>1. Horarios</h3>
+        <p>Da día y hora a cada grupo. Busca la menor cantidad de clases a las 6 a. m. y entre las 12 m. y las 2 p. m.</p>
+        <button id="b-horarios" class="principal">Asignar horarios</button>
+        <p id="r-horarios" class="nota" role="status"></p>
+      </div>
+      <div class="etapa">
+        <h3>2. Salones</h3>
+        <p>Da salón a cada clase del horario. Busca la mayor cantidad de salones libres toda la semana.</p>
+        <button id="b-salones" class="principal" disabled>Asignar salones</button>
+        <p id="r-salones" class="nota" role="status">Primero asigna los horarios.</p>
+      </div>
+    </div>
+    <div class="fila opciones">
+      <label>Solver <select id="solver"><option value="org.minizinc.chuffed">Chuffed</option><option value="org.minizinc.mip.highs">HiGHS</option><option value="org.minizinc.mip.coin-bc">COIN-BC</option></select></label>
+      <label>Modelo de salones <select id="modelo"><option value="SalonesCount">SalonesCount</option><option value="Salones">Salones</option><option value="SalonesGC">SalonesGC</option></select></label>
+      <label>Límite <select id="limite"><option value="30">30 segundos</option><option value="60" selected>1 minuto</option><option value="180">3 minutos</option></select></label>
+      <button id="detener" hidden>Detener</button>
+    </div>
+    <p class="nota">La primera vez se descargan unos 6 MB. El cálculo se hace en tu equipo.</p>
+    <div id="error" role="alert"></div>
+  </section>
+
+  <section id="resultado" hidden aria-labelledby="t-horario">
+    <h2 id="t-horario">Horario</h2>
+    <dl class="cifras" id="cifras"></dl>
+    <div class="fila opciones">
+      <label>Ver por <select id="vista"><option value="programa">Programa y semestre</option><option value="docente">Docente</option><option value="salon">Salón</option></select></label>
+      <label><span id="n-elemento"></span> <select id="elemento"></select></label>
+      <button id="descargar">Descargar CSV</button>
+    </div>
+    <div class="marco" id="semana" tabindex="0" role="region" aria-label="Horario de la semana"></div>
+    <h3>Comprobación</h3>
+    <p>Esta revisión se hace aparte del solver, clase por clase.</p>
+    <ul id="revision" class="revision"></ul>
+  </section>
+
+  <section aria-labelledby="t-como">
+    <h2 id="t-como">Cómo funciona</h2>
+    <div class="dos">
+      <div><h3>Reglas del horario</h3><ul>
+        <li>Cada grupo recibe todas sus horas, de día o de noche según su jornada.</li>
+        <li>Hasta 3 horas van en un solo día. Con 4, van juntas o en dos días de 2. Con más, van en días de 2 o 3.</li>
+        <li>El docente está disponible y tiene una clase a la vez.</li>
+        <li>Dos materias del mismo programa y semestre no se cruzan.</li></ul></div>
+      <div><h3>Reglas de los salones</h3><ul>
+        <li>Cada clase ocupa un salón, y el salón recibe una clase a la vez.</li>
+        <li>El salón tiene puestos suficientes y es del tipo que pide el grupo.</li>
+        <li>Las horas seguidas de una clase quedan en el mismo salón.</li></ul></div>
+    </div>
+    <p>El trabajo de 2022 entregó una aplicación web con estos modelos, escritos en MiniZinc. Aquí se usan los del paquete de datos de <em>Classroom Assignment: A Two-Stage Constraint Formulation</em>, de Velasquez Erazo y Delgado (2026). Ese paquete trae tres formulaciones de la segunda etapa, y las tres se pueden escoger arriba. La página suma una regla a la primera: las horas de un grupo en un mismo día van seguidas.</p>
+    <p>Los salones se reparten sobre el horario que salió de la primera etapa. Si se resuelve con otro solver, el horario puede cambiar aunque sea igual de bueno, y con él la cantidad de salones libres.</p>
+  </section>
+</main>
+
+<footer><div class="ancho"><p>
+  <a href="https://doi.org/10.5281/zenodo.21852370">Paquete de datos y modelos</a> ·
+  <a href="https://github.com/cardel-trabajos-de-grado/C26-Asignacion-de-Salones">Interfaz original</a> ·
+  <a href="https://github.com/cardel-trabajos-de-grado/C26-BackEndAsignacionSalones">Servidor original</a> ·
+  <a href="https://github.com/cardel-trabajos-de-grado/C26-salones-web">Código de esta página</a> ·
+  <a href="https://cardel.github.io/proyectos.html">Otros trabajos dirigidos</a></p></div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

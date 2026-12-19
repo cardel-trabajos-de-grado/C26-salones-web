@@ -1,0 +1,30 @@
+:root{--fondo:#f4f6fa;--papel:#fff;--tinta:#1a2133;--suave:#566078;--linea:#d3d9e6;--marca:#243b6b;--sobre:#fff;--acento:#ffd166;--bien:#1c6b4a;--mal:#b02a37;--clase:#dfe8fb;--borde:#4a6fc4;--noche:#eae3f8;--bnoche:#7a59b8;--si:#cfe9db;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--fondo:#10141e;--papel:#181e2c;--tinta:#e6eaf3;--suave:#a5aec4;--linea:#333c52;--bien:#74d3a5;--mal:#ff98a1;--clase:#23355f;--borde:#8fabee;--noche:#392d58;--bnoche:#bfa5f2;--si:#1d4a37}}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.55 system-ui,sans-serif}
+.ancho{max-width:1120px;margin:auto;padding:0 20px}
+header{background:var(--marca);color:var(--sobre);padding:34px 0 26px;border-bottom:5px solid var(--acento)}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:0 0 10px}h2{font-size:1.35rem;margin:0 0 12px}h3{font-size:1.05rem;margin:0 0 6px}
+.bajada{max-width:66ch;font-size:1.08rem;margin:0 0 12px}.credito{margin:0;font-size:.92rem;opacity:.92}
+main>section{margin:34px 0}section>p{max-width:80ch}
+button,select,input[type=number]{font:inherit;color:var(--tinta);background:var(--papel);border:1px solid var(--linea);border-radius:6px;min-height:42px;padding:8px 12px}
+select{max-width:100%}.opciones label{max-width:100%}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--suave)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--borde);outline-offset:2px}
+.principal{background:var(--acento);border-color:var(--acento);color:#1a2133;font-weight:650}
+[aria-pressed=true]{background:var(--marca);color:var(--sobre);border-color:var(--marca)}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pestanas{margin:14px 0 8px}.opciones{gap:10px 18px;margin:14px 0}
+.marco{overflow:auto;max-height:430px;background:var(--papel);border:1px solid var(--linea);border-radius:8px}#semana{max-height:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:4px 10px;text-align:left;border-bottom:1px solid var(--linea);white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--papel);z-index:2;font-size:.9rem}
+td select,td input[type=number]{min-height:36px;padding:4px 6px}td input[type=number]{width:76px}
+.semana{table-layout:fixed;min-width:760px}.semana th:first-child{width:92px}.semana td,.semana th{border:1px solid var(--linea);height:30px;padding:2px 6px;font-size:.88rem;vertical-align:top}
+.semana tbody th{font-weight:400;color:var(--suave)}
+.semana .c{background:var(--clase);border-left:4px solid var(--borde);white-space:normal;overflow-wrap:anywhere}.semana .c.n{background:var(--noche);border-left-color:var(--bnoche)}.semana .c b{display:block}
+.disp td{padding:0;text-align:center}.disp button{width:100%;min-height:30px;padding:0;border:0;border-radius:0;background:transparent}.disp button[aria-pressed=true]{background:var(--si);color:var(--tinta)}
+.etapas,.dos{display:grid;grid-template-columns:1fr 1fr;gap:16px}.etapa{background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:16px}.etapa p{margin:0 0 12px}.etapa .nota{margin:12px 0 0;min-height:3.2em}
+.nota{color:var(--suave);font-size:.94rem}#error:not(:empty){color:var(--mal);font-weight:600;white-space:pre-line}
+.cifras{display:flex;flex-wrap:wrap;gap:14px 36px;margin:0 0 8px}.cifras div{display:flex;flex-direction:column-reverse}.cifras dd{margin:0;font-size:1.9rem;font-weight:700;line-height:1.1}.cifras dt{color:var(--suave);font-size:.92rem}
+#resultado h3{margin-top:22px}.revision{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:6px 24px}
+.ok::before{content:"✓ ";color:var(--bien);font-weight:700}.falla{color:var(--mal)}.falla::before{content:"✗ ";font-weight:700}
+.dos ul{margin:0;padding-left:20px}.dos li{margin-bottom:4px}
+footer{border-top:1px solid var(--linea);padding:20px 0 32px;color:var(--suave);font-size:.94rem}a{color:inherit}
+@media(max-width:760px){.etapas,.dos{grid-template-columns:1fr}select,input[type=number]{font-size:16px}}
